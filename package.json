@@ -56,5 +56,8 @@
     "oxlint": "latest",
     "oxlint-tsgolint": "latest",
     "playwright": "1.54.1"
+  },
+  "overrides": {
+    "cross-spawn": "7.0.6"
   }
 }
