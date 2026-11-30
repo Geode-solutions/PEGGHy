@@ -22,6 +22,7 @@ const HALF = 0.5;
 const PICKER_TIMEOUT_MS = 20_000;
 
 test.use({ suiteId: import.meta.url });
+
 test.describe.configure({ mode: "serial" });
 
 test("microservices running", async ({ window }) => {
@@ -36,6 +37,7 @@ test("overlapping menu", async ({ window }) => {
   await toggleCameraOrientation(window);
   const box = await getHybridViewerCanvasBoundingBox(getHybridViewerCanvas(window));
   await viewerContextMenu(window, box.width * HALF, box.height * HALF);
+
   await expect(
     window
       .getByTestId("overlappingObjectsPicker")
