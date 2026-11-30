@@ -17,4 +17,3 @@ command = "cd .. && sed -i 's/\"0\\.0\\.0\"/\"latest\"/g' package.json && cat pa
 
 [context.branch-deploy]
 command = "cd .. && sed -i 's/\"0\\.0\\.0\"/\"next\"/g' package.json && cat package.json && npm i && npm list && npm run build:cloud"
-
