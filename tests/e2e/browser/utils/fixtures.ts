@@ -4,7 +4,6 @@
 
 // Third party imports
 import { consola } from "consola";
-import kill from "kill-port";
 import { runBrowser } from "@geode/opengeodeweb-front/server/utils/scripts.js";
 
 // Local imports
@@ -37,8 +36,8 @@ const test = appTest.extend({
         window.on("console", (message) => {
           consola.info(`Browser console: ${message.text()}`);
         });
-        const nuxtPort = await runBrowser("preview:browser");
-        await window.goto(`http://localhost:${nuxtPort}/?e2e`);
+        const { port, stop } = await runBrowser("preview:browser");
+        await window.goto(`http://localhost:${port}/?e2e`);
         consola.info("Navigated to", window.url());
         await window.waitForFunction(() => globalThis.pegghyE2e !== undefined, undefined, {
           timeout: APP_READY_TIMEOUT_MS,
@@ -48,7 +47,7 @@ const test = appTest.extend({
           cleanup: async (): Promise<void> => {
             await window.close();
             await browser.close();
-            await kill(nuxtPort);
+            await stop();
           },
         };
       });
