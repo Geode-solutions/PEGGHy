@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ViewersLayoutSwitcher from "@ogw_front/components/Viewers/ViewersLayoutSwitcher";
 import { consola } from "consola";
 import logoPegghy from "@/assets/img/pegghy.png";
 
@@ -39,6 +40,8 @@ function navigate(): void {
     <v-row class="mr-8 ml-8 align-center">
       <v-img :src="logoPegghy" max-height="60" max-width="60" contain draggable="false" />
       <v-spacer />
+      <!-- The viewers are on the home page: their layout and their camera sync are chosen here -->
+      <ViewersLayoutSwitcher v-if="!isPartnersPage" class="mr-4" />
       <v-tooltip>
         <template v-slot:activator="{ props: tooltipProps }">
           <v-btn v-bind="tooltipProps" style="border-radius: 20%" flat icon @click="navigate">

@@ -1,17 +1,15 @@
 <script setup lang="ts">
 import { Status } from "@ogw_front/utils/status";
 import { importWorkflow } from "@ogw_front/utils/import_workflow";
+import { inEveryViewer } from "@ogw_front/utils/every_viewer";
 
-import HybridRenderingView from "@ogw_front/components/HybridRenderingView";
-import ViewerUI from "@ogw_front/components/Viewer/Ui";
+import ViewersLayout from "@ogw_front/components/Viewers/ViewersLayout";
 
 import { useBackStore } from "@ogw_front/stores/back";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 import { useInfraStore } from "@ogw_front/stores/infra";
-import { useMenuStore } from "@ogw_front/stores/menu";
-import { useViewerContextMenu } from "@ogw_front/composables/viewer_context_menu";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
 import {
@@ -29,18 +27,7 @@ const MS_TO_SECONDS = 1000;
 const infraStore = useInfraStore();
 const viewerStore = useViewerStore();
 const backStore = useBackStore();
-const menuStore = useMenuStore();
 const dataStore = useDataStore();
-const dataStyleStore = useDataStyleStore();
-const hybridViewerStore = useHybridViewerStore();
-
-const cardContainer = useTemplateRef("cardContainer");
-const viewerUI = useTemplateRef("viewerUI");
-const { display_menu } = storeToRefs(menuStore);
-const { containerWidth, containerHeight, openTreeMenu, openViewerMenu } = useViewerContextMenu(
-  cardContainer,
-  viewerUI,
-);
 
 const isDataLoading = ref(!getHasImportedData());
 const loadedCount = ref(0);
@@ -164,22 +151,28 @@ watch(
               return;
             }
 
-            const colorHex = DATA_COLORS[item.name];
-            if (colorHex) {
-              await dataStyleStore.setMeshPolygonsColor(item.data_id, hexToRgba(colorHex));
-            }
-
-            if (item.geode_object_type === "EdgedCurve3D") {
-              await dataStyleStore.setMeshPointsVisibility(item.data_id, false);
-            }
+            // The data are shown in every viewer: each viewer gets their colors
+            await inEveryViewer(async (viewerId) => {
+              const dataStyleStore = useDataStyleStore(viewerId);
+              const colorHex = DATA_COLORS[item.name];
+              if (colorHex) {
+                await dataStyleStore.setMeshPolygonsColor(item.data_id, hexToRgba(colorHex));
+              }
+              if (item.geode_object_type === "EdgedCurve3D") {
+                await dataStyleStore.setMeshPointsVisibility(item.data_id, false);
+              }
+            });
           } catch {
             // Ignore styling errors for individual items
           }
         });
         await Promise.all(stylePromises);
 
-        applyInitialCamera(hybridViewerStore);
-        await hybridViewerStore.remoteRender();
+        await inEveryViewer(async (viewerId) => {
+          const hybridViewerStore = useHybridViewerStore(viewerId);
+          applyInitialCamera(hybridViewerStore);
+          await hybridViewerStore.remoteRender();
+        });
       } finally {
         isDataLoading.value = false;
       }
@@ -193,7 +186,6 @@ watch(
   <Partners v-if="infraStore.status != Status.CREATED" />
   <div
     v-else
-    ref="cardContainer"
     data-testid="viewerCard"
     style="
       width: 100%;
@@ -203,7 +195,6 @@ watch(
       position: relative;
       isolation: isolate;
     "
-    @contextmenu.prevent="openViewerMenu"
   >
     <div
       v-if="isDataLoading"
@@ -225,16 +216,7 @@ watch(
       <div class="text-caption text-grey-lighten-1">{{ loadedCount }} / {{ totalDataCount }}</div>
     </div>
 
-    <HybridRenderingView>
-      <template #ui>
-        <ViewerUI
-          ref="viewerUI"
-          :display-menu="display_menu"
-          :container-width="containerWidth"
-          :container-height="containerHeight"
-          @show-menu="openTreeMenu"
-        />
-      </template>
-    </HybridRenderingView>
+    <!-- Each viewer opens its own menu on a right click -->
+    <ViewersLayout />
   </div>
 </template>
