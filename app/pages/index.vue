@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { Status } from "@ogw_front/utils/status";
+import { consola } from "consola";
 import { importWorkflow } from "@ogw_front/utils/import_workflow";
-import { inEveryViewer } from "@ogw_front/utils/every_viewer";
+import { requireInEveryViewer } from "@ogw_front/utils/every_viewer";
 
 import ViewersLayout from "@ogw_front/components/Viewers/ViewersLayout";
 
@@ -152,7 +153,7 @@ watch(
             }
 
             // The data are shown in every viewer: each viewer gets their colors
-            await inEveryViewer(async (viewerId) => {
+            await requireInEveryViewer(async (viewerId) => {
               const dataStyleStore = useDataStyleStore(viewerId);
               const colorHex = DATA_COLORS[item.name];
               if (colorHex) {
@@ -162,13 +163,14 @@ watch(
                 await dataStyleStore.setMeshPointsVisibility(item.data_id, false);
               }
             });
-          } catch {
-            // Ignore styling errors for individual items
+          } catch (error) {
+            // A data left with its default style does not stop the styling of the others
+            consola.error(`[PEGGHy] Styling of ${dataId} failed`, error);
           }
         });
         await Promise.all(stylePromises);
 
-        await inEveryViewer(async (viewerId) => {
+        await requireInEveryViewer(async (viewerId) => {
           const hybridViewerStore = useHybridViewerStore(viewerId);
           applyInitialCamera(hybridViewerStore);
           await hybridViewerStore.remoteRender();
