@@ -158,9 +158,6 @@ export default defineNuxtConfig({
     optimizeDeps: {
       include: ["@kitware/vtk.js", "xmlbuilder2", "spark-md5"],
     },
-    watch: {
-      ignored: ["**"],
-    },
   },
 
   hooks: {
