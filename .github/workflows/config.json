@@ -3,5 +3,6 @@
   "browser": true,
   "desktop": false,
   "cloud": true,
-  "docker": true
+  "docker": true,
+  "shards": 5
 }
