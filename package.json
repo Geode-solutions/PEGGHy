@@ -47,17 +47,12 @@
     "kill-port": "2.0.1"
   },
   "devDependencies": {
-    "@nuxt/test-utils": "4.1.0",
-    "@playwright/test": "1.54.1",
     "@types/busboy": "1.5.4",
     "@types/ws": "8.18.1",
     "concurrently": "9.2.1",
     "cross-env": "10.0.0",
     "oxlint": "latest",
-    "oxlint-tsgolint": "latest",
-    "playwright": "1.54.1",
-    "rolldown": "1.2.8",
-    "vite": "8.2.0"
+    "oxlint-tsgolint": "latest"
   },
   "overrides": {
     "cross-spawn": "7.0.6"
