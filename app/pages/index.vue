@@ -1,8 +1,9 @@
 <script setup lang="ts">
+import { requireInEveryViewer, viewerIds } from "@ogw_front/utils/every_viewer";
 import { Status } from "@ogw_front/utils/status";
 import { consola } from "consola";
 import { importWorkflow } from "@ogw_front/utils/import_workflow";
-import { requireInEveryViewer } from "@ogw_front/utils/every_viewer";
+import { renderEveryViewer } from "@ogw_front/utils/render_every_viewer";
 
 import ViewersLayout from "@ogw_front/components/Viewers/ViewersLayout";
 
@@ -170,11 +171,10 @@ watch(
         });
         await Promise.all(stylePromises);
 
-        await requireInEveryViewer(async (viewerId) => {
-          const hybridViewerStore = useHybridViewerStore(viewerId);
-          applyInitialCamera(hybridViewerStore);
-          await hybridViewerStore.remoteRender();
-        });
+        for (const viewerId of viewerIds()) {
+          applyInitialCamera(useHybridViewerStore(viewerId));
+        }
+        await renderEveryViewer();
       } finally {
         isDataLoading.value = false;
       }
