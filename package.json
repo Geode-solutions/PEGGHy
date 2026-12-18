@@ -44,6 +44,7 @@
     "@geode/opengeodeweb-front": "0.0.0",
     "@geode/opengeodeweb-microservice": "0.0.0",
     "@geode/opengeodeweb-viewer": "0.0.0",
+    "@geode/style": "0.0.0",
     "kill-port": "2.0.1"
   },
   "devDependencies": {
