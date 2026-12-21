@@ -5,6 +5,9 @@ import path from "node:path";
 // Nuxt imports
 import { defineNuxtConfig } from "nuxt/config";
 
+// Third party imports
+import { iconFontFolder } from "@geode/style/icons";
+
 // Local imports
 import package_json from "./package.json";
 
@@ -151,7 +154,8 @@ export default defineNuxtConfig({
       fs: {
         allow: [
           path.resolve(__dirname, "../../node_modules/@fontsource"),
-          path.resolve(__dirname, "../../node_modules/@phosphor-icons/web"),
+          // The Phosphor icon fonts, pinned by @geode/style
+          iconFontFolder(),
         ],
       },
     },
