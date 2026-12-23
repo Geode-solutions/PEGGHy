@@ -45,6 +45,7 @@
     "@geode/opengeodeweb-microservice": "0.0.0",
     "@geode/opengeodeweb-viewer": "0.0.0",
     "@geode/style": "0.0.0",
+    "h3": "1.x",
     "kill-port": "2.0.1"
   },
   "devDependencies": {
@@ -57,5 +58,6 @@
   },
   "overrides": {
     "cross-spawn": "7.0.6"
-  }
+  },
+  "//": "h3 1.x: keeps npm from picking h3 2, which Nitro 2 does not support. Remove it once Nuxt runs on Nitro 3 (Nuxt 5)."
 }
