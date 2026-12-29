@@ -14,7 +14,8 @@ import package_json from "./package.json";
 // Constants
 const __dirname = import.meta.dirname;
 
-const serverDirectories = ["local, microservice, serverless, cloud"];
+const serverDirectories = ["local", "microservice", "serverless", "cloud"] as const;
+type ServerDirectory = (typeof serverDirectories)[number];
 
 // Oxlint's type-aware linter auto-discovers each file's nearest tsconfig.json
 // By walking up directories, and any "extends" on that discovered file makes
@@ -38,7 +39,7 @@ function remap_path_to_root(target: string, build_dir: string): string {
   return relative.startsWith("./") || relative.startsWith("../") ? relative : `./${relative}`;
 }
 
-function getIgnoredDirectories(directoriesToKeep: string[]): string[] {
+function getIgnoredDirectories(directoriesToKeep: ServerDirectory[]): string[] {
   return serverDirectories
     .filter((directory) => !directoriesToKeep.includes(directory))
     .map((directory) => `api/${directory}/**`);
